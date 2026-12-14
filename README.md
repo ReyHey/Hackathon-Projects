@@ -1,25 +1,12 @@
-# 🌀 Mandelbrot Visualizer
+# Mandelbrot Visualizer
 
-An interactive, real-time Mandelbrot set explorer written in Python. Zoom deep into the fractal with your mouse, pan around, switch color palettes and save high-resolution images.
+En interaktiv Mandelbrot-explorer skrevet i Python. Man kan zoome ind med musen, trække rundt i billedet, skifte farvepalet og gemme det man ser som PNG.
 
-Built during **Hackathon #32 in Aalborg**.
+Jeg startede projektet til Hackathon #32 i Aalborg og har siden lavet en hurtigere version.
 
-![Mandelbrot overview, Seahorse Valley and a deep zoom](images/preview_strip.png)
+![Oversigt, Seahorse Valley og et dybt zoom](images/preview_strip.png)
 
-## ✨ Features
-
-- **Zoom to cursor & drag to pan** – smooth, intuitive navigation
-- **Multi-core rendering with Numba** – the escape-time loop is JIT-compiled to native code and parallelised across all CPU cores (`@njit(parallel=True)` + `prange`). Falls back to vectorised NumPy if Numba isn't installed
-- **Low-res preview while interacting** – renders at half resolution while you drag/zoom, then a full-quality frame when you stop, so the UI stays responsive
-- **Adaptive iteration count** – automatically raises the iteration limit as you zoom in, so detail doesn't disappear at deep zoom levels
-- **Smooth (continuous) coloring** – uses normalised iteration count to remove color banding
-- **Histogram equalisation** – optional contrast boost for richer colors
-- **Multiple palettes** with gentle palette animation when idle
-- **Presets** for famous regions (Seahorse Valley, Elephant Valley, Triple Spiral)
-- **Export to PNG** with a single key press
-- On-screen HUD with zoom level, iterations and render time
-
-## 🚀 Getting started
+## Kom i gang
 
 ```bash
 git clone https://github.com/ReyHey/Hackathon-Projects.git
@@ -28,49 +15,56 @@ pip install -r requirements.txt
 python OptimizedVersion.py
 ```
 
-> `mandelbrot.py` is the first version written at the hackathon. `OptimizedVersion.py` is the improved, faster version and the one you should run.
+`mandelbrot.py` er den første version fra hackathonen. `OptimizedVersion.py` er den jeg har arbejdet videre på, og det er den, man skal køre.
 
-## 🎮 Controls
+## Styring
 
-| Input | Action |
+| Tast | Funktion |
 |---|---|
-| Mouse wheel | Zoom in/out towards the cursor |
-| Left-drag | Pan |
-| `[` / `]` | Decrease / increase iterations |
-| `A` | Toggle adaptive iterations |
-| `H` | Toggle smooth coloring |
-| `C` | Cycle color palettes |
-| `E` | Toggle histogram equalisation |
-| `1` `2` `3` | Jump to presets |
-| `S` | Save current view as PNG |
-| `Q` / `Esc` | Quit |
+| Scroll | Zoom ind/ud mod musen |
+| Venstreklik + træk | Flyt rundt |
+| `[` / `]` | Færre / flere iterationer |
+| `A` | Slå adaptive iterationer til/fra |
+| `H` | Slå smooth coloring til/fra |
+| `C` | Skift farvepalet |
+| `E` | Slå histogram-equalization til/fra |
+| `1` `2` `3` | Hop til Seahorse Valley, Elephant Valley eller Triple Spiral |
+| `S` | Gem billedet som PNG |
+| `Q` / `Esc` | Afslut |
 
-## 🧠 How it works
+## Hvordan det virker
 
-For every pixel, the corresponding complex number *c* is iterated through
+For hver pixel tager man det tilsvarende komplekse tal *c* og itererer
 
 $$z_{n+1} = z_n^2 + c, \quad z_0 = 0$$
 
-If |*z*| stays ≤ 2 for the maximum number of iterations, the point is considered part of the set (black). Otherwise, the pixel is colored by how quickly it escaped. Smooth coloring uses
+Hvis |*z*| aldrig bliver større end 2, hører punktet til mængden og bliver tegnet sort. Ellers farves pixlen efter hvor hurtigt den "slap ud".
+
+Hvis man bare bruger antallet af iterationer som farve, får man tydelige striber. Derfor bruger jeg
 
 $$\mu = n + 1 - \log_2(\log|z_n|)$$
 
-to get a continuous value instead of whole integers, which removes the visible color bands.
+som giver en glidende værdi i stedet for hele tal.
 
-## ⚡ Version 1 → Optimized version
+## Fra v1 til den optimerede version
 
-| | `mandelbrot.py` (v1) | `OptimizedVersion.py` |
+Den første version brugte NumPy og tegnede hele billedet forfra ved hver bevægelse, så det blev hurtigt tungt at zoome. I den nye version har jeg ændret et par ting:
+
+- Selve beregningen er flyttet over i en funktion, der kompileres med Numba (`@njit(parallel=True)`), så den kører som native kode fordelt på alle CPU-kerner. Er Numba ikke installeret, falder den tilbage til NumPy.
+- Mens man trækker eller zoomer, tegnes billedet i halv opløsning, og først når man stopper, kommer det i fuld kvalitet. Det gør at programmet føles responsivt.
+- Antallet af iterationer stiger automatisk, jo længere man zoomer ind. Ellers forsvinder detaljerne, når man kommer dybt ned.
+- Smooth coloring, histogram-equalization og en langsom farveanimation, når man står stille.
+
+| | `mandelbrot.py` | `OptimizedVersion.py` |
 |---|---|---|
-| Compute | NumPy | Numba JIT, multi-core (NumPy fallback) |
-| Default iterations | 128 | 512, adaptive up to 2000 |
-| Interaction | Full re-render | Low-res preview + full render on release |
-| Coloring | Basic palettes | Smooth coloring, histogram EQ, animated palettes |
-| Extras | – | Presets, adaptive detail |
+| Beregning | NumPy | Numba, flere kerner |
+| Iterationer | 128 | 512, op til 2000 |
+| Under interaktion | Fuld rendering | Preview i lav opløsning |
 
-## 🛠 Tech stack
+## Teknologier
 
-Python · NumPy · Numba · Pygame
+Python, NumPy, Numba og Pygame.
 
-## 📄 License
+## Licens
 
-MIT – see [LICENSE](../LICENSE).
+MIT, se [LICENSE](../LICENSE).
