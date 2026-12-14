@@ -4,7 +4,7 @@ En interaktiv Mandelbrot-explorer skrevet i Python. Man kan zoome ind med musen,
 
 Jeg startede projektet til Hackathon #32 i Aalborg og har siden lavet en hurtigere version.
 
-![Oversigt, Seahorse Valley og et dybt zoom](hello.webp)
+![Oversigt, Seahorse Valley og et dybt zoom](Hello.webp)
 
 ## Kom i gang
 
