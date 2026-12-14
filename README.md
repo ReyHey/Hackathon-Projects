@@ -67,4 +67,4 @@ Python, NumPy, Numba og Pygame.
 
 ## Licens
 
-MIT, se [LICENSE](../LICENSE).
+MIT, se [LICENSE](LICENSE).
